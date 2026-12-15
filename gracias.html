@@ -61,29 +61,35 @@ let r = null; try { r = JSON.parse(localStorage.getItem("redondito-envio") || "n
 let tipo = "ok";                       // ok | pendiente | fallo
 if(modo === "mp" && estado && estado !== "approved") tipo = (estado === "pending" || estado === "in_process") ? "pendiente" : "fallo";
 if(modo === "mp-error") tipo = "fallo";
-
 if(n) $("#num").textContent = "Pedido N° " + n; else $("#num").hidden = true;
 const cuando = r && r.cuando ? r.cuando.charAt(0).toLowerCase() + r.cuando.slice(1) : "mañana";
-if(tipo === "ok"){
-  $("#titulo").textContent = (r && r.nombre ? "¡Gracias, " + r.nombre.split(" ")[0] + "!" : "¡Gracias por tu pedido!");
-  $("#sub").innerHTML = modo === "mp" ? "✅ <b>Tu pago fue aprobado.</b> Tu pedido llega " + cuando + "." : "Recibimos tu pedido. <b>Pagas al recibir</b>, en efectivo o transferencia. Llega " + cuando + ".";
-  try { localStorage.setItem("redondito-carro", "{}"); } catch(e) {}
-} else if(tipo === "pendiente"){
-  $("#sello").textContent = "⏳";
-  $("#titulo").textContent = "Tu pago está en revisión";
-  $("#sub").textContent = "Mercado Pago lo está procesando. Guardamos tu pedido y te confirmamos apenas se apruebe.";
-  try { localStorage.setItem("redondito-carro", "{}"); } catch(e) {}
-} else {
-  $("#sello").textContent = "😕"; $("#sello").classList.add("malo");
-  $("#titulo").textContent = "El pago no se completó";
-  $("#sub").textContent = "Guardamos tu pedido igual. Escríbenos y lo pagas al recibir, o vuelve a la tienda para intentar de nuevo.";
-  $("#btnOtro").textContent = "Volver a intentar el pago";
-  $("#btnWsp").textContent = "📲 Pagar al recibir (avisar por WhatsApp)";
-  $("#aviso").textContent = "Te confirmamos el pedido por ahí.";
+
+function pintar(){
+  $("#sello").classList.remove("malo"); $("#btnOtro").textContent = "Volver a la tienda";
+  if(tipo === "ok"){
+    $("#sello").textContent = "🎉";
+    $("#titulo").textContent = (r && r.nombre ? "¡Gracias, " + r.nombre.split(" ")[0] + "!" : "¡Gracias por tu pedido!");
+    $("#sub").innerHTML = modo === "mp" ? "✅ <b>Tu pago fue aprobado.</b> Tu pedido llega " + cuando + "." : "Recibimos tu pedido. <b>Pagas al recibir</b>, en efectivo o transferencia. Llega " + cuando + ".";
+    try { localStorage.setItem("redondito-carro", "{}"); } catch(e) {}
+  } else if(tipo === "pendiente"){
+    $("#sello").textContent = "⏳";
+    $("#titulo").textContent = "Tu pago está en revisión";
+    $("#sub").textContent = "Mercado Pago lo está procesando. Guardamos tu pedido y te confirmamos apenas se apruebe.";
+    try { localStorage.setItem("redondito-carro", "{}"); } catch(e) {}
+  } else {
+    $("#sello").textContent = "😕"; $("#sello").classList.add("malo");
+    $("#titulo").textContent = "El pago no se completó";
+    $("#sub").textContent = "Guardamos tu pedido igual. Escríbenos y lo pagas al recibir, o vuelve a la tienda para intentar de nuevo.";
+    $("#btnOtro").textContent = "Volver a intentar el pago";
+    $("#btnWsp").textContent = "📲 Pagar al recibir (avisar por WhatsApp)";
+    $("#aviso").textContent = "Te confirmamos el pedido por ahí.";
+  }
+  armarWsp();
 }
 
+function armarWsp(){
 // Mensaje de WhatsApp
-let msg = "Hola Redondito 👋 Acabo de hacer un pedido en la página" + (n ? " (N° " + n + ")" : "") + ".\n\n";
+  let msg = "Hola Redondito 👋 Acabo de hacer un pedido en la página" + (n ? " (N° " + n + ")" : "") + ".\n\n";
 if(r){
   r.lineas.forEach(l => msg += "• " + l.cantidad + " x " + l.nombre + " — " + pesos(l.total) + "\n");
   msg += "\nEntrega: " + (r.entrega === "delivery" ? "Delivery · " + r.direccion + ", " + r.comuna : "Retiro en el condominio");
@@ -94,6 +100,7 @@ if(r){
 }
 msg += "\nPago: " + (modo === "entrega" ? "Al recibir" : tipo === "ok" ? "Mercado Pago ✅ pagado" : tipo === "pendiente" ? "Mercado Pago (pendiente)" : "Quiero pagar al recibir");
 $("#btnWsp").href = "https://wa.me/" + WSP + "?text=" + encodeURIComponent(msg);
+}
 
 // Resumen
 if(r){
@@ -105,15 +112,26 @@ if(r){
     + (r.cuando ? `<p class="dato">🕙 <b>${r.cuando}</b></p>` : "");
 }
 
-// Abrir WhatsApp una sola vez, automáticamente
-const clave = "redondito-wsp-" + (n || "x");
-if(tipo !== "fallo" && !sessionStorage.getItem(clave) && (r || n)){
+function abrirWspUnaVez(){
+  const clave = "redondito-wsp-" + (n || "x");
+  if(tipo === "fallo" || sessionStorage.getItem(clave) || !(r || n)) return;
   sessionStorage.setItem(clave, "1");
-  let s = 4; const a = $("#aviso");
-  a.textContent = "Abriendo WhatsApp en " + s + "…";
-  const t = setInterval(() => { s--; if(s > 0) a.textContent = "Abriendo WhatsApp en " + s + "…"; else { clearInterval(t); a.textContent = "Si no se abrió, toca el botón verde."; location.href = $("#btnWsp").href; } }, 1000);
+  let seg = 4; const a = $("#aviso");
+  a.textContent = "Abriendo WhatsApp en " + seg + "…";
+  const t = setInterval(() => { seg--; if(seg > 0) a.textContent = "Abriendo WhatsApp en " + seg + "…"; else { clearInterval(t); a.textContent = "Si no se abrió, toca el botón verde."; location.href = $("#btnWsp").href; } }, 1000);
   $("#btnWsp").addEventListener("click", () => { clearInterval(t); a.textContent = "Así lo tenemos también en WhatsApp."; });
 }
+
+if(modo === "mp" && !estado && n){
+  $("#sello").textContent = "🔎"; $("#titulo").textContent = "Revisando tu pago…"; $("#sub").textContent = "Un momento, estamos confirmando con Mercado Pago.";
+  $("#btnWsp").style.visibility = "hidden";
+  const revisar = (intento) => fetch("estado.php?n=" + encodeURIComponent(n), { cache: "no-store" }).then(x => x.json()).catch(() => ({ estado: "desconocido" })).then(e => {
+    if((e.estado === "sin_pagar" || e.estado === "desconocido") && intento < 3) return setTimeout(() => revisar(intento + 1), 2500);
+    tipo = e.estado === "aprobado" ? "ok" : e.estado === "pendiente" ? "pendiente" : "fallo";
+    $("#btnWsp").style.visibility = ""; pintar(); abrirWspUnaVez();
+  });
+  revisar(1);
+} else { pintar(); abrirWspUnaVez(); }
 </script>
 </body>
 </html>

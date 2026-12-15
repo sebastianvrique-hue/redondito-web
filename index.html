@@ -930,6 +930,7 @@
         <label><input type="radio" name="pago" value="mp" checked> <span class="mp">Mercado Pago</span><small>Débito, crédito o saldo MP</small></label>
         <label><input type="radio" name="pago" value="entrega"> 💵 Al recibir<br><small>Efectivo o transferencia</small></label>
       </div>
+      <label id="campoEmail">Correo (para tu comprobante de pago)<input id="fEmail" type="email" inputmode="email" placeholder="tucorreo@gmail.com" autocomplete="email"></label>
       <label>Notas (opcional)<textarea id="fNotas" rows="2" placeholder="Ej: sin cebolla, una sandía por encargo..."></textarea></label>
     </form>
   </div>
@@ -1413,6 +1414,7 @@ function pintarCarro(){
   $("#campoDireccion").style.display = t.esDelivery ? "" : "none";
   $("#campoComuna").style.display = t.esDelivery ? "" : "none";
   const mp = formaPago() === "mp";
+  $("#campoEmail").style.display = mp ? "" : "none";
   if(!$("#enviarPedido").disabled) $("#enviarPedido").textContent = mp ? "💳 Pagar " + pesos(t.total) + " con Mercado Pago" : "✅ Finalizar pedido";
   $("#notaPago").textContent = mp
     ? "Te llevamos a Mercado Pago para pagar seguro. Al terminar verás la confirmación de tu pedido."
@@ -1463,16 +1465,18 @@ $("#enviarPedido").onclick = function(){
   if(!nombre){ toast("Escribe tu nombre ✍️"); $("#fNombre").focus(); return; }
   if(telefono.replace(/\D/g, "").length < 8){ toast("Escribe tu teléfono 📱"); $("#fTelefono").focus(); return; }
   if(t.esDelivery && !$("#fDireccion").value.trim()){ toast("Escribe tu dirección 📍"); $("#fDireccion").focus(); return; }
+  const email = $("#fEmail").value.trim();
+  if(formaPago() === "mp" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("Escribe tu correo para el comprobante ✉️"); $("#fEmail").focus(); return; }
   const dia = document.querySelector('input[name="dia"]:checked'), franja = document.querySelector('input[name="franja"]:checked');
   const cuando = (dia ? dia.value : "") + (franja ? ", " + franja.value.charAt(0).toLowerCase() + franja.value.slice(1) : "");
   const pago = formaPago();
-  const datos = { nombre, telefono, direccion: $("#fDireccion").value.trim(), comuna: $("#fComuna").value, entrega: t.esDelivery ? "delivery" : "retiro",
+  const datos = { nombre, telefono, email, direccion: $("#fDireccion").value.trim(), comuna: $("#fComuna").value, entrega: t.esDelivery ? "delivery" : "retiro",
     cuando, notas: $("#fNotas").value.trim(), pago, items: ids.map(id => ({ id, cantidad: carro[id] })) };
   const resumen = { ...datos, lineas: ids.map(id => { const p = todos.find(x => x.id === id); return { nombre: p.nombre, cantidad: carro[id], total: p.precio * carro[id] }; }),
     subtotal: t.subtotal, delivery: t.delivery, total: t.total, fecha: Date.now() };
   try {
     localStorage.setItem("redondito-envio", JSON.stringify(resumen));
-    localStorage.setItem("redondito-cliente", JSON.stringify({ nombre, telefono, direccion: datos.direccion, comuna: datos.comuna }));
+    localStorage.setItem("redondito-cliente", JSON.stringify({ nombre, telefono, email, direccion: datos.direccion, comuna: datos.comuna }));
     localStorage.setItem("redondito-ultimo", JSON.stringify({ items: Object.fromEntries(ids.map(id => [id, carro[id]])), fecha: Date.now() }));
   } catch(e) {}
   medir("begin_checkout", { value: t.total, currency: "CLP" });
@@ -1666,7 +1670,7 @@ function pintarRepetir(){
 pintarRepetir();
 $("#barraCarro").onclick = abrir;
 window.addEventListener("pageshow", () => { $("#enviarPedido").disabled = false; pintarCarro(); });
-try { const c = JSON.parse(localStorage.getItem("redondito-cliente") || "null"); if(c){ if(c.nombre) $("#fNombre").value = c.nombre; if(c.telefono) $("#fTelefono").value = c.telefono; if(c.direccion) $("#fDireccion").value = c.direccion; if(c.comuna) $("#fComuna").value = c.comuna; } } catch(e) {}
+try { const c = JSON.parse(localStorage.getItem("redondito-cliente") || "null"); if(c){ if(c.nombre) $("#fNombre").value = c.nombre; if(c.telefono) $("#fTelefono").value = c.telefono; if(c.email) $("#fEmail").value = c.email; if(c.direccion) $("#fDireccion").value = c.direccion; if(c.comuna) $("#fComuna").value = c.comuna; } } catch(e) {}
 
 if(OPINIONES.length){
   $("#opiniones").hidden = false;

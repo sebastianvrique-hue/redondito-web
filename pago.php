@@ -73,7 +73,7 @@ $referencia = 'R' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3
 $registro = [
   'pedido' => $referencia, 'fecha' => date('Y-m-d H:i:s'), 'pago' => $pago,
   'entrega' => $esDelivery ? 'delivery' : 'retiro', 'cuando' => texto($pedido['cuando'] ?? '', 120),
-  'cliente' => $cliente, 'notas' => texto($pedido['notas'] ?? '', 400),
+  'cliente' => $cliente + ['email' => texto($pedido['email'] ?? '', 128)], 'notas' => texto($pedido['notas'] ?? '', 400),
   'items' => array_map(function ($i) { return ['producto' => $i['title'], 'cantidad' => $i['quantity'], 'precio' => $i['unit_price']]; }, $items),
   'subtotal' => $subtotal, 'delivery' => $delivery, 'total' => $subtotal + $delivery,
 ];
@@ -103,23 +103,62 @@ if ($pago === 'entrega') { header("Location: $gracias&p=entrega", true, 303); ex
 
 // Mercado Pago
 if (empty($config['access_token'])) { header("Location: $gracias&p=mp-error", true, 303); exit; }
-if ($delivery > 0) $items[] = ['id' => 'delivery', 'title' => 'Delivery', 'quantity' => 1, 'unit_price' => $delivery, 'currency_id' => 'CLP'];
+$token = $config['access_token'];
+$volver = "$gracias&p=mp";
+function llamarMP($metodo, $url, $token, $cuerpo = null, $extra = []) {
+  $ch = curl_init($url);
+  $h = array_merge(['Content-Type: application/json', 'Authorization: Bearer ' . $token], $extra);
+  curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $metodo, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => $h]);
+  if ($cuerpo !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($cuerpo));
+  $r = json_decode((string)curl_exec($ch), true);
+  $c = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  return [$c, is_array($r) ? $r : []];
+}
+$itemsMP = $items;
+if ($delivery > 0) $itemsMP[] = ['id' => 'delivery', 'title' => 'Delivery', 'quantity' => 1, 'unit_price' => $delivery, 'currency_id' => 'CLP'];
+
+// 1) API de Orders (la nueva de Mercado Pago)
+$email = filter_var(trim((string)($pedido['email'] ?? '')), FILTER_VALIDATE_EMAIL);
+if ($email) {
+  $total = 0; $itemsOrder = [];
+  foreach ($itemsMP as $it) {
+    $total += $it['unit_price'] * $it['quantity'];
+    $itemsOrder[] = ['title' => $it['title'], 'quantity' => $it['quantity'], 'unit_price' => (string)$it['unit_price'], 'external_code' => $it['id']];
+  }
+  $order = [
+    'type' => 'online',
+    'processing_mode' => 'manual',
+    'capture_mode' => 'automatic_async',
+    'total_amount' => (string)$total,
+    'external_reference' => $referencia,
+    'description' => "Pedido Redondito $referencia",
+    'payer' => ['email' => $email, 'first_name' => mb_substr($cliente['nombre'], 0, 60)],
+    'items' => $itemsOrder,
+    'config' => [
+      'statement_descriptor' => 'REDONDITO',
+      'online' => ['success_url' => $volver, 'pending_url' => $volver, 'failure_url' => $volver, 'auto_return' => 'approved'],
+    ],
+  ];
+  list($c, $r) = llamarMP('POST', 'https://api.mercadopago.com/v1/orders', $token, $order, ['X-Idempotency-Key: ' . bin2hex(random_bytes(16))]);
+  if ($c >= 200 && $c < 300 && !empty($r['checkout_url'])) {
+    @file_put_contents($carpeta . '/mp-orders.jsonl', json_encode(['pedido' => $referencia, 'order_id' => $r['id'] ?? '', 'fecha' => date('Y-m-d H:i:s')]) . "\n", FILE_APPEND | LOCK_EX);
+    header('Location: ' . $r['checkout_url'], true, 303); exit;
+  }
+  // Si falla, dejamos registro (sin datos sensibles) y seguimos con el método anterior
+  @file_put_contents($carpeta . '/mp-errores.log', date('Y-m-d H:i:s') . " $referencia orders HTTP $c " . mb_substr(json_encode($r, JSON_UNESCAPED_UNICODE), 0, 600) . "\n", FILE_APPEND | LOCK_EX);
+}
+
+// 2) Respaldo: Checkout Pro con preferencias
 $preferencia = [
-  'items' => $items,
+  'items' => $itemsMP,
   'external_reference' => $referencia,
   'statement_descriptor' => 'REDONDITO',
-  'back_urls' => ['success' => "$gracias&p=mp", 'pending' => "$gracias&p=mp", 'failure' => "$gracias&p=mp"],
+  'back_urls' => ['success' => $volver, 'pending' => $volver, 'failure' => $volver],
   'auto_return' => 'approved',
   'metadata' => ['cliente' => $cliente['nombre'], 'telefono' => $cliente['telefono']],
 ];
-$ch = curl_init('https://api.mercadopago.com/checkout/preferences');
-curl_setopt_array($ch, [
-  CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
-  CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $config['access_token']],
-  CURLOPT_POSTFIELDS => json_encode($preferencia),
-]);
-$resp = json_decode((string)curl_exec($ch), true);
-$codigo = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
-if ($codigo >= 300 || empty($resp['init_point'])) { header("Location: $gracias&p=mp-error", true, 303); exit; }
-header('Location: ' . $resp['init_point'], true, 303);
+if ($email) $preferencia['payer'] = ['email' => $email];
+list($c, $r) = llamarMP('POST', 'https://api.mercadopago.com/checkout/preferences', $token, $preferencia);
+if ($c >= 300 || empty($r['init_point'])) { header("Location: $gracias&p=mp-error", true, 303); exit; }
+header('Location: ' . $r['init_point'], true, 303);
