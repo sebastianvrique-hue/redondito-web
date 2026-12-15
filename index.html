@@ -4,11 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redondito · Frutas y verduras a domicilio en Rancagua y Machalí</title>
-<meta name="claude:search" content="Página web tipo tienda online de Redondito, un servicio de cajas de frutas y verduras a domicilio. Muestra las cajas, una tienda de productos sueltos por categoría con buscador y una ficha por producto con usos y consejos para guardarlo, un carrito lateral y un botón que envía el pedido por WhatsApp. Diseño fresco en verde oliva y lima sobre arena, con fotos redondas de productos."><meta name="description" content="Cajas de frutas y verduras frescas, elegidas a mano en la Vega. Pide hoy y recibe mañana en Rancagua y Machalí.">
+<meta name="claude:search" content="Página web tipo tienda online de Redondito, un servicio de cajas de frutas y verduras a domicilio. Muestra las cajas, una tienda de productos sueltos por categoría con buscador y una ficha por producto con usos y consejos para guardarlo, un carrito lateral donde se finaliza el pedido pagando con Mercado Pago o al recibir, y una página de gracias. Diseño fresco en verde oliva y lima sobre arena, con fotos redondas de productos."><meta name="description" content="Frutas y verduras frescas a domicilio en Rancagua y Machalí, elegidas a mano en la Vega. Pide hoy hasta las 21:00 y recibe mañana. Retiro gratis o delivery.">
+<link rel="canonical" href="https://redondito.cl/">
+<meta name="theme-color" content="#2F3E1F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-title" content="Redondito">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://redondito.cl/">
+<meta property="og:site_name" content="Redondito">
+<meta property="og:locale" content="es_CL">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Redondito · Frutas y verduras a tu puerta">
 <meta property="og:description" content="Frutas y verduras frescas a domicilio en Rancagua y Machalí. Pide hoy, recibe mañana.">
-<meta property="og:image" content="logo.svg">
+<meta property="og:image" content="https://redondito.cl/og-redondito.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"GroceryStore","name":"Redondito","url":"https://redondito.cl/","image":"https://redondito.cl/og-redondito.jpg","logo":"https://redondito.cl/icono-512.png","telephone":"+56961483360","description":"Frutas y verduras frescas a domicilio, elegidas a mano en la Vega.","address":{"@type":"PostalAddress","addressLocality":"Rancagua","addressRegion":"O'Higgins","addressCountry":"CL"},"areaServed":[{"@type":"City","name":"Rancagua"},{"@type":"City","name":"Machalí"}],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"10:00","closes":"15:00"}],"sameAs":["https://www.instagram.com/redondito_delivery/"]}
+</script>
+<link rel="preload" as="image" href="banners/banner-1-canasto.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -579,6 +595,68 @@
     .slide.con-foto > div:first-child{padding:0 20px}
     .slide.con-foto .chapa{margin-right:0}
   }
+
+  /* ===== Mejoras v3: movimiento, accesibilidad, envío ===== */
+  body{font-size:1.0625rem}
+  .btn{min-height:48px}
+  html.letra-grande{font-size:118%}
+  .ml-letra{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
+  .ml-letra[aria-pressed="true"]{background:#F4F8C8;font-weight:800}
+  /* Zoom lento en la foto del banner */
+  .slide.con-foto.activa .bn-img{animation:kenburns 9s ease-out both}
+  @keyframes kenburns{from{transform:scale(1.07)}to{transform:scale(1)}}
+  /* Categorías: entrada escalonada y saludo al pasar */
+  .cats .cat-r{animation:popIn .6s cubic-bezier(.2,.9,.3,1.3) both}
+  .cats .cat-r:nth-child(2){animation-delay:.06s}.cats .cat-r:nth-child(3){animation-delay:.12s}.cats .cat-r:nth-child(4){animation-delay:.18s}
+  .cats .cat-r:nth-child(5){animation-delay:.24s}.cats .cat-r:nth-child(6){animation-delay:.3s}.cats .cat-r:nth-child(7){animation-delay:.36s}.cats .cat-r:nth-child(8){animation-delay:.42s}
+  @keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.85)}to{opacity:1;transform:none}}
+  .cat-r:hover .circ svg{animation:saludo .6s ease}
+  @keyframes saludo{25%{transform:rotate(-8deg) scale(1.06)}60%{transform:rotate(6deg) scale(1.06)}}
+  /* Rodajas de limón flotando, muy suaves */
+  .cats{position:relative;overflow-x:clip}
+  .flotante{position:absolute;width:46px;height:46px;opacity:.16;pointer-events:none;animation:flotaLenta 9s ease-in-out infinite;z-index:0}
+  .flotante.f2{width:30px;height:30px;animation-duration:12s;animation-delay:-4s}
+  .flotante.f3{width:38px;height:38px;animation-duration:10s;animation-delay:-7s}
+  @keyframes flotaLenta{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(25deg)}}
+  /* Producto volando al carrito */
+  .vuela{position:fixed;z-index:200;width:64px;height:64px;border-radius:50%;object-fit:cover;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.2);background:#fff}
+  .contador.salta{animation:salta .45s}
+  #abrirCarro.recibe{animation:recibe .5s}
+  @keyframes recibe{30%{transform:scale(1.15) rotate(-6deg)}70%{transform:scale(.95) rotate(3deg)}}
+  /* Aviso de envío gratis / mínimo */
+  .aviso-envio{background:#F4F8C8;border-radius:14px;padding:.7rem .9rem;margin-bottom:.8rem;font-size:.95rem;font-weight:600;color:var(--cafe)}
+  .aviso-envio .barra{height:8px;background:#fff;border-radius:99px;margin-top:.45rem;overflow:hidden}
+  .aviso-envio .barra i{display:block;height:100%;background:var(--cafe);border-radius:99px;transition:width .4s}
+  /* Repetir último pedido */
+  #repetir{margin-top:28px}
+  .repetir{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--blanco);border:2px solid var(--lima);border-radius:var(--radio);padding:1rem 1.2rem;box-shadow:var(--sombra)}
+  .repetir .r-ico{font-size:1.8rem}
+  .repetir div{flex:1;min-width:200px}
+  .repetir b{display:block;color:var(--cafe);font-size:1.1rem}
+  .repetir span{color:var(--cafe-2);font-size:.95rem}
+  .repetir .btn{background:var(--cafe);color:#fff}
+  .repetir .r-x{all:unset;cursor:pointer;color:var(--cafe-2);font-size:1.3rem;padding:.3rem}
+  /* Opiniones */
+  .grid-op{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}
+  .op{background:var(--blanco);border-radius:var(--radio);padding:1.4rem;box-shadow:var(--sombra)}
+  .op .estrellas{color:#E0A800;letter-spacing:.1em}
+  .op p{margin:.6rem 0 .9rem;font-size:1.05rem}
+  .op b{color:var(--cafe)} .op span{color:var(--cafe-2)}
+  /* Aparición escalonada */
+  .aparece{transition-delay:var(--d,0s)}
+
+  /* Mejoras v4 */
+  .sr-wsp{margin-top:1rem;background:#25D366;color:#fff}
+  .barra-carro{display:none}
+  @media (max-width:760px){
+    .barra-carro:not([hidden]){display:flex;align-items:center;gap:.8rem;position:fixed;left:12px;right:12px;bottom:12px;z-index:80;border:none;cursor:pointer;font-family:inherit;background:var(--cafe);color:#fff;border-radius:18px;padding:.95rem 1.1rem;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:1rem;animation:subeBarra .35s ease-out}
+    .barra-carro .bc-n{opacity:.85}
+    .barra-carro .bc-t{font-weight:800}
+    .barra-carro b{margin-left:auto;color:var(--lima)}
+    body.con-barra .wsp{bottom:86px}
+    body.con-barra{padding-bottom:80px}
+  }
+  @keyframes subeBarra{from{transform:translateY(120%)}to{transform:none}}
 </style>
 </head>
 <body>
@@ -622,6 +700,7 @@
 </section>
 
 <!-- DESTACADOS -->
+<div class="wrap" id="repetir" hidden></div>
 <section class="destacados" id="destacados">
   <div class="wrap">
     <div class="pestanas" role="tablist" aria-label="Selección" id="pestanas"></div>
@@ -691,7 +770,7 @@
     </div>
     <div class="pasos">
       <div class="paso aparece"><span class="num">1</span><div class="emoji">🛒</div><h3>Arma tu pedido</h3><p>Elige tus productos aquí en la página.</p><span class="dia">Cualquier día</span></div>
-      <div class="paso aparece"><span class="num">2</span><div class="emoji">📲</div><h3>Envíalo por WhatsApp</h3><p>Te llega todo escrito. Nosotros te confirmamos y te enviamos los datos para pagar.</p><span class="dia">Hoy, hasta las 21:00</span></div>
+      <div class="paso aparece"><span class="num">2</span><div class="emoji">💳</div><h3>Finaliza tu pedido</h3><p>Paga en línea con Mercado Pago o elige pagar al recibir. Te confirmamos por WhatsApp.</p><span class="dia">Hoy, hasta las 21:00</span></div>
       <div class="paso aparece"><span class="num">3</span><div class="emoji">🧺</div><h3>Elegimos tus productos</h3><p>Vamos a la Vega y elegimos todo a mano, solo para los pedidos confirmados.</p><span class="dia">Mañana temprano</span></div>
       <div class="paso aparece"><span class="num">4</span><div class="emoji">🚚</div><h3>Recibe en tu casa</h3><p>Te llevamos tu pedido o lo retiras gratis en el condominio.</p><span class="dia">Mañana</span></div>
     </div>
@@ -737,6 +816,12 @@
 </section>
 
 <!-- PREGUNTAS -->
+<section class="seccion opiniones" id="opiniones" hidden>
+  <div class="wrap">
+    <div class="titulo-seccion aparece"><span class="etiqueta">Lo que dicen</span><h2>Clientes de Redondito</h2></div>
+    <div class="grid-op" id="gridOpiniones"></div>
+  </div>
+</section>
 <section class="seccion" id="preguntas">
   <div class="wrap">
     <div class="titulo-seccion aparece">
@@ -788,9 +873,10 @@
       </ul>
     </div>
   </div>
-  <div class="wrap legal">Fotos de productos referenciales, de Pexels. · © <span id="anio"></span> Redondito · Rancagua, Chile</div>
+  <div class="wrap legal"><a href="terminos.html">Términos y despachos</a> · <a href="privacidad.html">Privacidad</a> · Fotos de productos referenciales, de Pexels. · © <span id="anio"></span> Redondito · Rancagua, Chile</div>
 </footer>
 
+<button class="barra-carro" id="barraCarro" hidden><span class="bc-n" id="bcN">0 productos</span><span class="bc-t" id="bcT">$0</span><b>Ver pedido →</b></button>
 <a class="wsp" id="wspFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
   <svg viewBox="0 0 32 32"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.6l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.4 16 26.4zm6-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
 </a>
@@ -811,6 +897,7 @@
   <a href="#como-funciona" class="ml-link"><span>❓</span>Cómo pedir</a>
   <a href="#zonas" class="ml-link"><span>📍</span>Dónde llegamos</a>
   <a href="#preguntas" class="ml-link"><span>💬</span>Preguntas frecuentes</a>
+  <button class="ml-link ml-letra" id="btnLetra" aria-pressed="false"><span>🔍</span>Letra más grande</button>
   <a href="#" class="ml-wsp" id="mlWsp" target="_blank" rel="noopener">📲 Escríbenos por WhatsApp</a>
 </aside>
 <aside class="carro" id="carro" aria-label="Carrito">
@@ -833,6 +920,7 @@
         <label><input type="radio" name="franja" value="Horario a convenir por WhatsApp"> 💬 A convenir<br><small>Lo vemos por WhatsApp</small></label>
       </div>
       <label>Nombre<input id="fNombre" type="text" placeholder="Tu nombre" autocomplete="name"></label>
+      <label>Teléfono (WhatsApp)<input id="fTelefono" type="tel" inputmode="tel" placeholder="9 1234 5678" autocomplete="tel"></label>
       <label id="campoDireccion">Dirección<input id="fDireccion" type="text" placeholder="Calle, número, depto" autocomplete="street-address"></label>
       <label id="campoComuna">Comuna
         <select id="fComuna"><option>Rancagua</option><option>Machalí</option></select>
@@ -846,10 +934,11 @@
     </form>
   </div>
   <div class="carro-pie">
+    <div id="avisoEnvio" class="aviso-envio" hidden></div>
     <div class="linea"><span>Productos</span><span id="tSubtotal">$0</span></div>
     <div class="linea"><span>Delivery</span><span id="tDelivery">$0</span></div>
     <div class="linea total"><span>Total</span><span id="tTotal">$0</span></div>
-    <a class="btn btn-verde" id="enviarPedido" href="#" target="_blank" rel="noopener">📲 Enviar pedido por WhatsApp</a>
+    <button class="btn btn-verde" id="enviarPedido" type="button">✅ Finalizar pedido</button>
     <p class="nota-pie" id="notaPago"></p>
   </div>
 </aside>
@@ -882,8 +971,15 @@ const CONFIG = {
   // Mercado Pago: déjenlo vacío ("") para mandar el link de pago a mano por WhatsApp.
   // Cuando suban pago.php a su hosting, pongan aquí "pago.php" y el cliente paga directo.
   mercadoPago: "pago.php",
-  cajasALaVenta: false
+  cajasALaVenta: false,
+  pedidoMinimo: 0,         // Ej: 10000. En 0 no hay mínimo.
+  envioGratisDesde: 0,     // Ej: 30000. En 0 el delivery siempre cuesta lo de arriba.
+  googleAnalytics: "",     // Ej: "G-XXXXXXX" (Google Analytics 4). Vacío = sin medición.
+  metaPixel: ""            // Ej: "1234567890" (Pixel de Meta/Instagram). Vacío = sin pixel.
 };
+/* Opiniones REALES de clientes. Formato: { nombre:"Carmen", comuna:"Machalí", texto:"..." }
+   Mientras esté vacía, la sección no aparece. */
+const OPINIONES = [];
 
 const CAJAS = [
   { id:"chica", nombre:"Caja Chica", peso:"Unos 5 kg · 1 a 2 personas", precio:13000, emoji:"🧺",
@@ -1228,7 +1324,7 @@ function pintarTienda(){
   $("#gridTienda").innerHTML = lista.length ? lista.map(tarjetaProducto).join("")
     : (catInfo.pronto && !q
       ? `<div class="sin-res"><div class="sr-ico">${ICONOS[categoria]}</div><b>${catInfo.nombre}: muy pronto</b><br>${catInfo.pronto}</div>`
-      : `<div class="sin-res">No encontramos ese producto. Pídelo igual en las notas del pedido 😉</div>`);
+      : `<div class="sin-res"><b>No encontramos “${$("#buscar").value.trim()}”</b><br>Igual te lo podemos conseguir en la Vega.<br><a class="btn sr-wsp" target="_blank" rel="noopener" href="${linkWsp("Hola Redondito 👋 ¿Me pueden conseguir " + $("#buscar").value.trim() + "?")}">📲 Pedirlo por WhatsApp</a></div>`);
   const listaPest = pestana === "temporada" ? PRODUCTOS.filter(p => p.tag === "Temporada").map(p => p.id) : (pestana === "novedades" ? NOVEDADES : DESTACADOS);
   $("#gridDestacados").innerHTML = listaPest.map(id => PRODUCTOS.find(p => p.id === id)).filter(Boolean).map(tarjetaProducto).join("");
   pintarFilas();
@@ -1289,7 +1385,8 @@ function formaPago(){ const r = document.querySelector('input[name="pago"]:check
 function totales(){
   const subtotal = Object.entries(carro).reduce((s,[id,q]) => s + (todos.find(p=>p.id===id)?.precio||0)*q, 0);
   const esDelivery = document.querySelector('input[name="entrega"]:checked').value === "delivery";
-  const delivery = subtotal > 0 && esDelivery ? CONFIG.delivery : 0;
+  const gratis = CONFIG.envioGratisDesde > 0 && subtotal >= CONFIG.envioGratisDesde;
+  const delivery = subtotal > 0 && esDelivery && !gratis ? CONFIG.delivery : 0;
   return { subtotal, delivery, total: subtotal + delivery, esDelivery };
 }
 
@@ -1310,12 +1407,15 @@ function pintarCarro(){
   $("#tSubtotal").textContent = pesos(t.subtotal);
   $("#tDelivery").textContent = t.delivery ? pesos(t.delivery) : (t.esDelivery ? "$0" : "Gratis");
   $("#tTotal").textContent = pesos(t.total);
+  pintarAvisoEnvio(t);
+  const bc = $("#barraCarro");
+  if(bc){ bc.hidden = n === 0; $("#bcN").textContent = n + (n === 1 ? " producto" : " productos"); $("#bcT").textContent = pesos(t.subtotal); document.body.classList.toggle("con-barra", n > 0); }
   $("#campoDireccion").style.display = t.esDelivery ? "" : "none";
   $("#campoComuna").style.display = t.esDelivery ? "" : "none";
   const mp = formaPago() === "mp";
-  $("#enviarPedido").textContent = mp && CONFIG.mercadoPago ? "💳 Pedir y pagar con Mercado Pago" : "📲 Enviar pedido por WhatsApp";
+  if(!$("#enviarPedido").disabled) $("#enviarPedido").textContent = mp ? "💳 Pagar " + pesos(t.total) + " con Mercado Pago" : "✅ Finalizar pedido";
   $("#notaPago").textContent = mp
-    ? (CONFIG.mercadoPago ? "Te abrimos WhatsApp con tu pedido y luego Mercado Pago para pagar seguro." : "Te confirmamos por WhatsApp y te enviamos el link de Mercado Pago.")
+    ? "Te llevamos a Mercado Pago para pagar seguro. Al terminar verás la confirmación de tu pedido."
     : "Pagas cuando recibes tu pedido, en efectivo o por transferencia.";
   pintarTienda();
   if(fichaAbierta) pintarFicha();
@@ -1335,11 +1435,13 @@ document.addEventListener("click", ev => {
   if(d.mas){ elegidas[d.mas]++; $("#q-"+d.mas).textContent = elegidas[d.mas]; }
   if(d.menos){ elegidas[d.menos] = Math.max(1, elegidas[d.menos]-1); $("#q-"+d.menos).textContent = elegidas[d.menos]; }
   if(d.agregar){
+    vuelaAlCarro(b);
     const q = elegidas[d.agregar] || 1;
     carro[d.agregar] = (carro[d.agregar]||0) + q;
     guardar(); pintarCarro();
     const c = $("#contador"); c.classList.remove("salta"); void c.offsetWidth; c.classList.add("salta");
     toast("✅ " + todos.find(p=>p.id===d.agregar).nombre + " agregado");
+    medir("add_to_cart", { item_id: d.agregar });
   }
   if(d.ver){ abrirFicha(d.ver); return; }
   if(d.cat){ categoria = d.cat; pintarChips(); pintarTienda(); }
@@ -1352,33 +1454,32 @@ $("#cerrarCarro").onclick = cerrar;
 $("#velo").onclick = cerrar;
 document.querySelectorAll('input[name="entrega"], input[name="pago"]').forEach(r => r.onchange = pintarCarro);
 
-$("#enviarPedido").onclick = function(ev){
+$("#enviarPedido").onclick = function(){
   const ids = Object.keys(carro).filter(id => carro[id] > 0);
-  const nombre = $("#fNombre").value.trim();
+  const nombre = $("#fNombre").value.trim(), telefono = $("#fTelefono").value.trim();
   const t = totales();
-  if(!ids.length){ ev.preventDefault(); toast("Agrega al menos un producto 🧺"); return; }
-  if(!nombre){ ev.preventDefault(); toast("Escribe tu nombre ✍️"); $("#fNombre").focus(); return; }
-  if(t.esDelivery && !$("#fDireccion").value.trim()){ ev.preventDefault(); toast("Escribe tu dirección 📍"); $("#fDireccion").focus(); return; }
-  let msg = "Hola Redondito 👋 Quiero hacer este pedido:\n\n";
-  ids.forEach(id => { const p = todos.find(x=>x.id===id); msg += `• ${carro[id]} x ${p.nombre} — ${pesos(p.precio*carro[id])}\n`; });
-  msg += `\nEntrega: ${t.esDelivery ? "Delivery (" + $("#fComuna").value + ")" : "Retiro en el condominio"}\n`;
+  if(!ids.length){ toast("Agrega al menos un producto 🧺"); return; }
+  if(CONFIG.pedidoMinimo > 0 && t.subtotal < CONFIG.pedidoMinimo){ toast("El pedido mínimo es de " + pesos(CONFIG.pedidoMinimo)); return; }
+  if(!nombre){ toast("Escribe tu nombre ✍️"); $("#fNombre").focus(); return; }
+  if(telefono.replace(/\D/g, "").length < 8){ toast("Escribe tu teléfono 📱"); $("#fTelefono").focus(); return; }
+  if(t.esDelivery && !$("#fDireccion").value.trim()){ toast("Escribe tu dirección 📍"); $("#fDireccion").focus(); return; }
   const dia = document.querySelector('input[name="dia"]:checked'), franja = document.querySelector('input[name="franja"]:checked');
-  if(dia) msg += `Cuándo: ${dia.value}, ${franja ? franja.value.charAt(0).toLowerCase() + franja.value.slice(1) : ""}\n`;
-  msg += `Nombre: ${nombre}\n`;
-  if(t.esDelivery) msg += `Dirección: ${$("#fDireccion").value.trim()}, ${$("#fComuna").value}\n`;
-  const notas = $("#fNotas").value.trim(); if(notas) msg += `Notas: ${notas}\n`;
+  const cuando = (dia ? dia.value : "") + (franja ? ", " + franja.value.charAt(0).toLowerCase() + franja.value.slice(1) : "");
   const pago = formaPago();
-  msg += `Pago: ${pago === "mp" ? (CONFIG.mercadoPago ? "Mercado Pago (pagando en línea)" : "Mercado Pago (envíenme el link)") : "Al recibir"}\n`;
-  msg += `\nProductos: ${pesos(t.subtotal)}\nDelivery: ${pesos(t.delivery)}\n*Total: ${pesos(t.total)}*`;
-  this.href = linkWsp(msg);
-  if(pago === "mp" && CONFIG.mercadoPago){
-    const f = document.createElement("form");
-    f.method = "POST"; f.action = CONFIG.mercadoPago;
-    const datos = { nombre, items: ids.map(id => ({ id, cantidad: carro[id] })), entrega: t.esDelivery ? "delivery" : "retiro" };
-    const i = document.createElement("input"); i.type = "hidden"; i.name = "pedido"; i.value = JSON.stringify(datos);
-    f.appendChild(i); document.body.appendChild(f);
-    setTimeout(() => f.submit(), 400);
-  }
+  const datos = { nombre, telefono, direccion: $("#fDireccion").value.trim(), comuna: $("#fComuna").value, entrega: t.esDelivery ? "delivery" : "retiro",
+    cuando, notas: $("#fNotas").value.trim(), pago, items: ids.map(id => ({ id, cantidad: carro[id] })) };
+  const resumen = { ...datos, lineas: ids.map(id => { const p = todos.find(x => x.id === id); return { nombre: p.nombre, cantidad: carro[id], total: p.precio * carro[id] }; }),
+    subtotal: t.subtotal, delivery: t.delivery, total: t.total, fecha: Date.now() };
+  try {
+    localStorage.setItem("redondito-envio", JSON.stringify(resumen));
+    localStorage.setItem("redondito-cliente", JSON.stringify({ nombre, telefono, direccion: datos.direccion, comuna: datos.comuna }));
+    localStorage.setItem("redondito-ultimo", JSON.stringify({ items: Object.fromEntries(ids.map(id => [id, carro[id]])), fecha: Date.now() }));
+  } catch(e) {}
+  medir("begin_checkout", { value: t.total, currency: "CLP" });
+  this.disabled = true; this.textContent = pago === "mp" ? "Abriendo Mercado Pago…" : "Enviando tu pedido…";
+  const f = document.createElement("form"); f.method = "POST"; f.action = CONFIG.mercadoPago || "pago.php";
+  const i = document.createElement("input"); i.type = "hidden"; i.name = "pedido"; i.value = JSON.stringify(datos);
+  f.appendChild(i); document.body.appendChild(f); f.submit();
 };
 
 
@@ -1521,6 +1622,76 @@ pintarCajas(); pintarChips(); pintarCarro(); desdeHash();
   if(r === "ok"){ carro = {}; guardar(); pintarCarro(); toast("✅ ¡Pago recibido! Gracias por tu compra"); }
   else if(r === "pendiente") toast("⏳ Tu pago está pendiente. Te avisamos por WhatsApp");
   else if(r === "error") toast("Tu pago no se completó. Puedes intentar de nuevo o pagar al recibir"); }
+
+/* ===== Mejoras v3 ===== */
+function medir(evento, datos){ try { if(window.gtag) gtag("event", evento, datos||{}); if(window.fbq) fbq("track", evento === "add_to_cart" ? "AddToCart" : "InitiateCheckout", datos||{}); } catch(e) {} }
+if(CONFIG.googleAnalytics){ const g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtag/js?id=" + CONFIG.googleAnalytics; document.head.appendChild(g); window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); }; gtag("js", new Date()); gtag("config", CONFIG.googleAnalytics); }
+if(CONFIG.metaPixel){ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js"); fbq("init", CONFIG.metaPixel); fbq("track", "PageView"); }
+
+function pintarAvisoEnvio(t){
+  const el = $("#avisoEnvio"); if(!el) return;
+  const min = CONFIG.pedidoMinimo, gratis = CONFIG.envioGratisDesde;
+  if(t.subtotal > 0 && min > 0 && t.subtotal < min){
+    el.hidden = false; el.innerHTML = `Te faltan <b>${pesos(min - t.subtotal)}</b> para el pedido mínimo de ${pesos(min)}.<div class="barra"><i style="width:${Math.round(t.subtotal/min*100)}%"></i></div>`;
+  } else if(t.subtotal > 0 && t.esDelivery && gratis > 0){
+    el.hidden = false;
+    el.innerHTML = t.subtotal >= gratis ? "🎉 ¡Tu delivery es gratis!" : `🚚 Te faltan <b>${pesos(gratis - t.subtotal)}</b> para delivery gratis.<div class="barra"><i style="width:${Math.round(t.subtotal/gratis*100)}%"></i></div>`;
+  } else el.hidden = true;
+}
+
+function vuelaAlCarro(boton){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const destino = $("#abrirCarro"); const card = boton.closest(".prod, .comb, .tarjeta, .ficha-p, article, .fp, [role=dialog]");
+  const img = card && card.querySelector("img"); if(!img || !destino) return;
+  const a = img.getBoundingClientRect(), z = destino.getBoundingClientRect();
+  const c = document.createElement("img"); c.src = img.currentSrc || img.src; c.className = "vuela";
+  c.style.left = (a.left + a.width/2 - 32) + "px"; c.style.top = (a.top + a.height/2 - 32) + "px";
+  document.body.appendChild(c);
+  const dx = z.left + z.width/2 - (a.left + a.width/2), dy = z.top + z.height/2 - (a.top + a.height/2);
+  c.animate([{ transform:"translate(0,0) scale(1)", opacity:1 }, { transform:`translate(${dx*.5}px,${dy*.5 - 80}px) scale(.8)`, opacity:1, offset:.5 }, { transform:`translate(${dx}px,${dy}px) scale(.25)`, opacity:.6 }], { duration:700, easing:"cubic-bezier(.5,0,.3,1)" })
+    .onfinish = () => { c.remove(); destino.classList.remove("recibe"); void destino.offsetWidth; destino.classList.add("recibe"); };
+}
+
+function pintarRepetir(){
+  const box = $("#repetir"); let u = null;
+  try { u = JSON.parse(localStorage.getItem("redondito-ultimo") || "null"); } catch(e) {}
+  const items = u && u.items ? Object.entries(u.items).filter(([id]) => todos.find(p => p.id === id && p.precio > 0)) : [];
+  if(!items.length || sessionStorage.getItem("redondito-ocultar-repetir")){ box.hidden = true; return; }
+  const nombres = items.map(([id]) => todos.find(p => p.id === id).nombre);
+  box.hidden = false;
+  box.innerHTML = `<div class="repetir"><span class="r-ico">🔁</span><div><b>¿Repetimos tu último pedido?</b><span>${nombres.slice(0,4).join(", ")}${nombres.length > 4 ? " y " + (nombres.length - 4) + " más" : ""}</span></div><button class="btn" id="btnRepetir">Agregar todo al carrito</button><button class="r-x" id="xRepetir" aria-label="Ocultar">✕</button></div>`;
+  $("#btnRepetir").onclick = () => { items.forEach(([id,q]) => { carro[id] = Math.max(carro[id]||0, q); }); guardar(); pintarCarro(); toast("✅ Agregamos tu pedido anterior"); abrir(); };
+  $("#xRepetir").onclick = () => { sessionStorage.setItem("redondito-ocultar-repetir","1"); box.hidden = true; };
+}
+pintarRepetir();
+$("#barraCarro").onclick = abrir;
+window.addEventListener("pageshow", () => { $("#enviarPedido").disabled = false; pintarCarro(); });
+try { const c = JSON.parse(localStorage.getItem("redondito-cliente") || "null"); if(c){ if(c.nombre) $("#fNombre").value = c.nombre; if(c.telefono) $("#fTelefono").value = c.telefono; if(c.direccion) $("#fDireccion").value = c.direccion; if(c.comuna) $("#fComuna").value = c.comuna; } } catch(e) {}
+
+if(OPINIONES.length){
+  $("#opiniones").hidden = false;
+  $("#gridOpiniones").innerHTML = OPINIONES.map(o => `<article class="op aparece"><div class="estrellas">★★★★★</div><p>“${o.texto}”</p><b>${o.nombre}</b> <span>· ${o.comuna}</span></article>`).join("");
+}
+
+/* Letra más grande (se recuerda) */
+function aplicarLetra(on){ document.documentElement.classList.toggle("letra-grande", on); $("#btnLetra").setAttribute("aria-pressed", on ? "true" : "false"); $("#btnLetra").lastChild.textContent = on ? "Letra normal" : "Letra más grande"; }
+aplicarLetra(localStorage.getItem("redondito-letra") === "1");
+$("#btnLetra").onclick = () => { const on = !document.documentElement.classList.contains("letra-grande"); try { localStorage.setItem("redondito-letra", on ? "1" : "0"); } catch(e) {} aplicarLetra(on); };
+
+/* Rodajas de limón flotando detrás de las categorías */
+(function(){
+  const cats = document.querySelector(".cats"); if(!cats) return;
+  const svg = c => `<svg class="flotante ${c}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#C6E04A"/><circle cx="32" cy="32" r="24" fill="#F4F8C8"/><g stroke="#C6E04A" stroke-width="3">${[0,60,120].map(a => `<line x1="32" y1="10" x2="32" y2="54" transform="rotate(${a} 32 32)"/>`).join("")}</g></svg>`;
+  cats.insertAdjacentHTML("afterbegin", svg("f1") + svg("f2") + svg("f3"));
+  const f = cats.querySelectorAll(".flotante");
+  [["4%","14%"],["93%","62%"],["88%","8%"]].forEach(([l,t],i) => { f[i].style.left = l; f[i].style.top = t; });
+})();
+
+/* Aparición escalonada en grillas */
+document.querySelectorAll(".pasos .aparece, #gridRecetas .aparece, .accesos > *").forEach((el,i,arr) => el.style.setProperty("--d", ((i % 4) * .08) + "s"));
+
+/* App instalable */
+if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
 const obs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("visible"); obs.unobserve(e.target); } }), {threshold:.12});
 document.querySelectorAll(".aparece").forEach(el => obs.observe(el));
