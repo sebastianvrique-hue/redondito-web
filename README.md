@@ -1,18 +1,10 @@
-# Redondito · web
+# Redondito
 
-Tienda de frutas y verduras a domicilio en Rancagua y Machalí (redondito.cl).
+Landing de Redondito, marketing para locales de comida (redondito.cl). Es HTML sin instalación.
 
-- `index.html`: la web completa (cajas, tienda, ficha de producto, carrito por WhatsApp).
-- `pago.php`: crea el cobro en Mercado Pago (Checkout Pro). Los precios se leen de `index.html` en el servidor.
-- `fotos/`: fotos de productos (Pexels).
+- `index.html`: toda la página. El número de WhatsApp está en `const WHATSAPP` y los precios en la sección Planes y en `const PRECIOS`.
+- `video/` e `img/`: videos de clientes y sus portadas.
+- `sw.js`: limpia la copia que dejó la tienda antigua en los celulares. No eliminar.
 
-## Mercado Pago
-El Access Token va en `mp-config.php`, **fuera del repo**, una carpeta más arriba del sitio
-(`/home2/manyobra/mp-config.php`). Formato:
-
-```php
-<?php return ['access_token' => 'APP_USR-...'];
-```
-
-## Deploy
+## Publicar
 cPanel → Control de versión de Git → redondito-web → Extraer o desplegar → "Actualizar desde remoto".
